@@ -17,6 +17,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # GitHub's web uploader sometimes flattens folders. If the source files sit in the repo root,
+      # put them where Gradle expects them (this only affects the build, not your repo).
+      - name: Restore folder layout if files were uploaded flat
+        run: |
+          mv_if() {
+            if [ -f "$1" ] && [ ! -f "$2" ]; then
+              mkdir -p "$(dirname "$2")"
+              mv "$1" "$2"
+              echo "moved $1 -> $2"
+            fi
+          }
+          J=src/main/java/dev/fallenleaves
+          R=src/main/resources
+          mv_if LeafConfig.java "$J/LeafConfig.java"
+          mv_if LeafWind.java "$J/LeafWind.java"
+          mv_if RestingLeafParticle.java "$J/RestingLeafParticle.java"
+          mv_if FallingLeavesParticleMixin.java "$J/mixin/FallingLeavesParticleMixin.java"
+          mv_if fabric.mod.json "$R/fabric.mod.json"
+          mv_if fallenleaves.mixins.json "$R/fallenleaves.mixins.json"
+
       # Catches an upload that dropped the src folder (the build would otherwise "succeed" with an empty jar).
       - name: Check repo layout
         run: |
